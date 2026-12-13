@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>每日一签 · 云山晓寺</title>
+  <style>
+    :root {
+      --sky-top: #dce8e3;
+      --sky-mid: #f2efe5;
+      --sky-low: #ebe2d2;
+      --celadon-deep: #48645c;
+      --celadon-mid: #6e8d83;
+      --celadon-soft: #9bb4ab;
+      --wood-warm: #87502f;
+      --wood-deep: #5d331b;
+      --wood-light: #ad6d45;
+      --vermilion: #ba362a;
+      --vermilion-deep: #91231a;
+      --gold: #c69a4b;
+      --gold-light: #e2be79;
+      --paper-light: #fcf8ef;
+      --paper-mid: #f4ead6;
+      --ink-deep: #2a211b;
+      --ink-mid: #5a4a3f;
+      --ink-soft: #857466;
+      --jade-badge: #2f6c56;
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "FangSong", "SimSun", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-serif);
+      color: var(--ink-deep);
+      overflow-x: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% 16%, rgba(255, 245, 214, 0.92) 0%, rgba(255, 240, 200, 0.35) 26%, transparent 56%),
+        linear-gradient(178deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-low) 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 远山、旭日与云雾背景 */
+    .scenic-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sun-halo {
+      position: absolute;
+      top: 6%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(76vw, 420px);
+      height: min(76vw, 420px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 248, 224, 0.85) 0%, rgba(246, 224, 174, 0.32) 45%, transparent 72%);
+      filter: blur(2px);
+    }
+
+    .mountains-svg {
+      position: absolute;
+      bottom: 12%;
+      left: 0;
+      width: 100%;
+      height: 55%;
+      opacity: 0.72;
+    }
+
+    /* 飘浮花瓣与微光粒子 */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 檐角朱砂流苏挂饰 */
+    .tassel-wrap {
+      position: fixed;
+      top: -4px;
+      z-index: 3;
+      pointer-events: none;
+      transform-origin: top center;
+      animation: tasselSway 5.8s ease-in-out infinite;
+    }
+
+    .tassel-wrap.left { left: clamp(14px, 5vw, 72px); }
+    .tassel-wrap.right {
+      right: clamp(14px, 5vw, 72px);
+      animation-delay: -2.9s;
+    }
+
+    @keyframes tasselSway {
+      0%, 100% { transform: rotate(-2.4deg); }
+      50% { transform: rotate(2.4deg); }
+    }
+
+    /* 顶部栏 */
+    .top-bar {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      max-width: 960px;
+      padding: 18px 22px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--celadon-deep);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+    }
+
+    .brand-seal {
+      width: 26px;
+      height: 26px;
+      background: var(--vermilion);
+      color: #fdf6e9;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      letter-spacing: 0;
+      border-radius: 3px;
+      box-shadow: 0 2px 8px rgba(186, 54, 42, 0.25);
+    }
+
+    .sound-toggle {
+      background: rgba(252, 248, 239, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(110, 141, 131, 0.35);
+      color: var(--celadon-deep);
+      padding: 6px 13px;
+      border-radius: 20px;
+      font-family: var(--font-serif);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+      box-shadow: 0 2px 10px rgba(72, 100, 92, 0.08);
+    }
+
+    .sound-toggle:hover {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--celadon-mid);
+    }
+
+    /* 标题区 */
+    .hero-header {
+      position: relative;
+      z-index: 6;
+      text-align: center;
+      margin-top: 4px;
+      padding: 0 16px;
+    }
+
+    .main-title {
+      font-size: clamp(32px, 5vw, 46px);
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-indent: 0.3em;
+      color: var(--ink-deep);
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7);
+      line-height: 1.25;
+    }
+
+    .subtitle-line {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--celadon-deep);
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      opacity: 0.9;
+    }
+
+    .subtitle-line::before,
+    .subtitle-line::after {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--celadon-mid), transparent);
+    }
+
+    /* 主容器 */
+    .main-container {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 900px;
+      padding: 6px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 祈福舞台 */
+    .altar-stage {
+      position: relative;
+      width: min(100%, 500px);
+      height: 385px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      user-select: none;
+    }
+
+    #incense-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* 青瓷三足香炉 */
+    .censer-deco {
+      position: absolute;
+      left: 26px;
+      bottom: 84px;
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 14px rgba(68, 52, 36, 0.24));
+    }
+
+    /* 花梨木供桌 */
+    .altar-table {
+      position: relative;
+      width: 96%;
+      height: 108px;
+      z-index: 2;
+    }
+
+    .table-top {
+      position: absolute;
+      top: 0;
+      left: 3%;
+      width: 94%;
+      height: 46px;
+      background: linear-gradient(180deg, #9f633e 0%, #834c2b 62%, #68391e 100%);
+      clip-path: polygon(5% 0%, 95% 0%, 100% 100%, 0% 100%);
+      border-top: 1px solid rgba(255, 232, 194, 0.45);
+      box-shadow: inset 0 6px 14px rgba(255, 235, 198, 0.16);
+    }
+
+    /* 宋锦朱砂签垫 */
+    .table-mat {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 214px;
+      height: 28px;
+      background: radial-gradient(ellipse at center, #cb4739 0%, #a12b21 75%, #7d1d15 100%);
+      border: 1.5px solid rgba(235, 199, 128, 0.72);
+      border-radius: 50% / 40%;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(62, 32, 14, 0.35);
+    }
+
+    .table-front {
+      position: absolute;
+      top: 46px;
+      left: 0;
+      width: 100%;
+      height: 22px;
+      background: linear-gradient(180deg, #744123 0%, #572e17 100%);
+      border-top: 1px solid rgba(235, 199, 128, 0.38);
+      border-bottom: 2px solid #412110;
+      box-shadow: 0 16px 30px rgba(72, 48, 28, 0.28);
+    }
+
+    .table-apron {
+      position: absolute;
+      top: 68px;
+      left: 4.5%;
+      width: 91%;
+      height: 34px;
+      border-left: 16px solid #5c3119;
+      border-right: 16px solid #5c3119;
+      background:
+        linear-gradient(180deg, rgba(92, 49, 25, 0.22), transparent),
+        repeating-linear-gradient(90deg, transparent 0 28px, rgba(164, 114, 62, 0.16) 28px 30px);
+    }
+
+    /* 签筒 */
+    .cylinder-anchor {
+      position: absolute;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 255px;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .cylinder-rig {
+      width: 190px;
+      height: 245px;
+      transform-origin: 50% 88%;
+      will-change: transform;
+      filter: drop-shadow(0 16px 20px rgba(76, 46, 24, 0.35));
+    }
+
+    /* 飞出与落地竹签 */
+    .fallen-stick-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .flying-stick {
+      position: absolute;
+      left: 50%;
+      bottom: 185px;
+      width: 14px;
+      height: 158px;
+      margin-left: -7px;
+      transform-origin: center center;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .fallen-stick-hitbox {
+      position: absolute;
+      left: 50%;
+      bottom: 62px;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 76px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      z-index: 12;
+    }
+
+    .fallen-stick-hitbox.active {
+      display: flex;
+    }
+
+    .fallen-stick-visual {
+      position: relative;
+      width: 176px;
+      height: 18px;
+      transform: rotate(-4deg);
+      transition: transform 0.25s ease, filter 0.25s ease;
+      animation: stickInvite 2s ease-in-out infinite;
+    }
+
+    .fallen-stick-hitbox:hover .fallen-stick-visual {
+      transform: rotate(-4deg) translateY(-4px) scale(1.05);
+      filter: drop-shadow(0 8px 12px rgba(84, 46, 20, 0.4)) drop-shadow(0 0 12px rgba(235, 185, 86, 0.8));
+    }
+
+    @keyframes stickInvite {
+      0%, 100% { filter: drop-shadow(0 5px 8px rgba(70, 38, 16, 0.38)) drop-shadow(0 0 6px rgba(235, 190, 96, 0.35)); }
+      50% { filter: drop-shadow(0 5px 8px rgba(70, 38, 16, 0.38)) drop-shadow(0 0 16px rgba(242, 198, 92, 0.9)); }
+    }
+
+    /* 状态提示 */
+    .stage-status {
+      margin-top: 8px;
+      min-height: 28px;
+      text-align: center;
+      font-size: 16px;
+      letter-spacing: 0.22em;
+      color: var(--celadon-deep);
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .stage-status.highlight {
+      color: var(--vermilion);
+      animation: pulseText 1.7s ease-in-out infinite;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.82; }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+
+    .action-area {
+      margin-top: 14px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .temple-btn {
+      position: relative;
+      padding: 13px 40px;
+      background: linear-gradient(180deg, #c74134 0%, #9b261d 100%);
+      color: #fdf7eb;
+      border: 1px solid #d9b46d;
+      border-radius: 4px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 236, 200, 0.4),
+        0 10px 24px rgba(155, 38, 29, 0.26);
+      transition: all 0.25s ease;
+    }
+
+    .temple-btn::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(255, 232, 186, 0.35);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .temple-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #d3493b 0%, #a92b21 100%);
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 236, 200, 0.5),
+        0 14px 28px rgba(155, 38, 29, 0.34);
+    }
+
+    .temple-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .temple-btn:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    .click-stick-hint {
+      font-size: 13.5px;
+      color: var(--vermilion-deep);
+      letter-spacing: 0.16em;
+      padding: 9px 20px;
+      border: 1px dashed rgba(186, 54, 42, 0.42);
+      border-radius: 24px;
+      background: rgba(255, 250, 240, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    /* 宋锦宣纸卷轴展示区 */
+    .scroll-section {
+      width: min(100%, 620px);
+      margin-top: 14px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: scrollAppear 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .scroll-section.visible {
+      display: flex;
+    }
+
+    @keyframes scrollAppear {
+      0% { opacity: 0; transform: translateY(20px) scaleY(0.92); }
+      100% { opacity: 1; transform: translateY(0) scaleY(1); }
+    }
+
+    .scroll-roller {
+      width: 103%;
+      height: 16px;
+      background: linear-gradient(180deg, #9d633d 0%, #6d3d20 60%, #4d2914 100%);
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 5px 14px rgba(72, 48, 28, 0.28);
+      z-index: 2;
+    }
+
+    .scroll-roller::before,
+    .scroll-roller::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      width: 18px;
+      height: 20px;
+      background: linear-gradient(180deg, #e5c37f 0%, #b88c43 60%, #8c6528 100%);
+      border-radius: 3px;
+      box-shadow: inset 0 1px 2px rgba(255, 248, 224, 0.6);
+    }
+
+    .scroll-roller::before { left: -4px; }
+    .scroll-roller::after { right: -4px; }
+
+    /* 宋锦天青绫边 + 暖白宣纸 */
+    .brocade-mount {
+      width: 97%;
+      padding: 14px;
+      background: linear-gradient(180deg, #dde7e2 0%, #d2dfd9 100%);
+      border-left: 1px solid rgba(110, 141, 131, 0.35);
+      border-right: 1px solid rgba(110, 141, 131, 0.35);
+      box-shadow: 0 20px 44px rgba(68, 56, 40, 0.22);
+    }
+
+    .xuan-paper {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.7), transparent 55%),
+        linear-gradient(180deg, var(--paper-light) 0%, var(--paper-mid) 100%);
+      padding: 24px 24px 22px;
+      border: 1px solid rgba(198, 154, 75, 0.48);
+      position: relative;
+    }
+
+    .paper-inner-frame {
+      border: 1px solid rgba(154, 122, 74, 0.42);
+      padding: 20px 20px 22px;
+      position: relative;
+    }
+
+    .slip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(154, 122, 74, 0.32);
+    }
+
+    .slip-num-box {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .slip-number {
+      font-size: 14px;
+      color: var(--celadon-deep);
+      letter-spacing: 0.16em;
+      font-weight: 600;
+    }
+
+    .slip-title {
+      font-size: clamp(22px, 4vw, 27px);
+      font-weight: 700;
+      color: var(--ink-deep);
+      letter-spacing: 0.14em;
+    }
+
+    .slip-grade {
+      padding: 4px 12px;
+      border: 1.5px solid var(--vermilion);
+      color: var(--vermilion);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-indent: 0.18em;
+      border-radius: 3px;
+      background: rgba(186, 54, 42, 0.06);
+    }
+
+    .slip-grade.grade-top {
+      background: var(--vermilion);
+      color: #fdf6e9;
+    }
+
+    /* 签诗区 */
+    .slip-poem-box {
+      margin: 20px 0;
+      padding: 18px 14px;
+      background: rgba(214, 226, 220, 0.32);
+      border-top: 1px solid rgba(110, 141, 131, 0.25);
+      border-bottom: 1px solid rgba(110, 141, 131, 0.25);
+      text-align: center;
+    }
+
+    .slip-poem-label {
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      color: var(--celadon-deep);
+      margin-bottom: 10px;
+      opacity: 0.8;
+    }
+
+    .slip-poem {
+      font-size: clamp(17px, 3.2vw, 20px);
+      line-height: 1.95;
+      color: #241b15;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+    }
+
+    /* 解签区 */
+    .slip-section-block {
+      margin-top: 18px;
+    }
+
+    .block-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--vermilion);
+      border-bottom: 1px solid rgba(186, 54, 42, 0.32);
+      padding-bottom: 2px;
+      margin-bottom: 8px;
+    }
+
+    .slip-interpretation {
+      font-size: 15.5px;
+      line-height: 1.88;
+      color: #362a22;
+      text-align: justify;
+    }
+
+    /* 极简今日宜忌标签 */
+    .yiji-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .yiji-card {
+      padding: 12px 14px;
+      border: 1px solid rgba(154, 122, 74, 0.28);
+      background: rgba(255, 255, 255, 0.56);
+      border-radius: 4px;
+    }
+
+    .yiji-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      margin-bottom: 8px;
+    }
+
+    .yiji-badge.yi { color: var(--jade-badge); }
+    .yiji-badge.ji { color: var(--vermilion); }
+
+    .yiji-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .yiji-tag {
+      font-size: 13.5px;
+      padding: 3px 9px;
+      border-radius: 3px;
+      letter-spacing: 0.06em;
+    }
+
+    .yiji-tag.yi {
+      color: #215140;
+      background: rgba(47, 108, 86, 0.1);
+      border: 1px solid rgba(47, 108, 86, 0.22);
+    }
+
+    .yiji-tag.ji {
+      color: #8f2219;
+      background: rgba(186, 54, 42, 0.08);
+      border: 1px solid rgba(186, 54, 42, 0.2);
+    }
+
+    /* 寄语与朱砂印 */
+    .slip-quote-row {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(154, 122, 74, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .quote-content { flex: 1; }
+
+    .quote-text {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink-deep);
+      line-height: 1.65;
+    }
+
+    .vermilion-stamp {
+      flex-shrink: 0;
+      width: 50px;
+      height: 50px;
+      border: 2px solid var(--vermilion);
+      border-radius: 4px;
+      color: var(--vermilion);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      place-items: center;
+      padding: 4px;
+      opacity: 0.88;
+      transform: rotate(-5deg);
+      user-select: none;
+    }
+
+    .scroll-actions {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .secondary-btn {
+      padding: 11px 22px;
+      background: rgba(252, 248, 239, 0.88);
+      color: var(--celadon-deep);
+      border: 1px solid rgba(110, 141, 131, 0.45);
+      border-radius: 4px;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      box-shadow: 0 4px 12px rgba(72, 100, 92, 0.08);
+    }
+
+    .secondary-btn:hover {
+      background: #ffffff;
+      border-color: var(--celadon-deep);
+      transform: translateY(-1px);
+    }
+
+    /* 抽签历史区 */
+    .history-section {
+      width: min(100%, 760px);
+      margin-top: 40px;
+      padding: 20px 20px 24px;
+      background: rgba(252, 248, 239, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(110, 141, 131, 0.26);
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(72, 100, 92, 0.09);
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(110, 141, 131, 0.2);
+    }
+
+    .history-title {
+      font-size: 15.5px;
+      letter-spacing: 0.2em;
+      color: var(--celadon-deep);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-clear {
+      background: none;
+      border: none;
+      color: var(--ink-soft);
+      font-family: var(--font-serif);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+    }
+
+    .history-clear:hover { color: var(--vermilion); }
+
+    .history-empty {
+      padding: 22px 0 6px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      letter-spacing: 0.12em;
+    }
+
+    .history-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .history-item {
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(154, 122, 74, 0.22);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+    }
+
+    .history-item:hover {
+      border-color: var(--celadon-mid);
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(72, 100, 92, 0.1);
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .history-item-grade {
+      color: var(--vermilion);
+      font-weight: 700;
+    }
+
+    .history-item-title {
+      font-size: 15px;
+      color: var(--ink-deep);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .history-item-quote {
+      font-size: 12px;
+      color: var(--ink-mid);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(42, 33, 27, 0.92);
+      color: #fcf8ef;
+      padding: 10px 22px;
+      border-radius: 24px;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 99;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .tassel-wrap svg {
+        width: 40px;
+        height: 105px;
+      }
+      .altar-stage {
+        height: 345px;
+      }
+      .cylinder-anchor {
+        bottom: 76px;
+        transform: translateX(-50%) scale(0.92);
+      }
+      .censer-deco {
+        left: 8px;
+        bottom: 76px;
+        transform: scale(0.84);
+      }
+      .brocade-mount {
+        padding: 9px;
+      }
+      .xuan-paper {
+        padding: 16px 12px;
+      }
+      .paper-inner-frame {
+        padding: 16px 14px;
+      }
+      .yiji-grid {
+        grid-template-columns: 1fr;
+      }
+      .temple-btn {
+        padding: 12px 30px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 晨雾远山与日光背景 -->
+  <div class="scenic-backdrop" aria-hidden="true">
+    <div class="sun-halo"></div>
+    <svg class="mountains-svg" viewBox="0 0 1440 500" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="mtnBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a8c1b8" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#f2efe5" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#83a399" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#f2efe5" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="mtnFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#608076" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#ebe2d2" stop-opacity="0.05" />
+        </linearGradient>
+      </defs>
+      <path d="M0,290 Q240,150 490,250 T980,210 T1440,260 L1440,500 L0,500 Z" fill="url(#mtnBack)" />
+      <path d="M0,340 Q320,210 640,310 T1240,250 L1440,300 L1440,500 L0,500 Z" fill="url(#mtnMid)" />
+      <path d="M0,410 Q280,320 560,390 T1120,340 T1440,390 L1440,500 L0,500 Z" fill="url(#mtnFront)" />
+    </svg>
+  </div>
+
+  <!-- 飘浮流光与微花瓣画布 -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- 檐角朱砂云纹玉佩流苏 -->
+  <div class="tassel-wrap left" aria-hidden="true">
+    <svg width="52" height="136" viewBox="0 0 56 144">
+      <line x1="28" y1="0" x2="28" y2="26" stroke="#b9362a" stroke-width="2" />
+      <circle cx="28" cy="28" r="5" fill="#d9b46d" stroke="#9e7432" stroke-width="1" />
+      <rect x="14" y="34" width="28" height="28" rx="6" transform="rotate(45 28 48)" fill="#eaf1ed" stroke="#6e8d83" stroke-width="1.5" />
+      <circle cx="28" cy="48" r="4.5" fill="#ba362a" />
+      <line x1="28" y1="68" x2="28" y2="82" stroke="#b9362a" stroke-width="2" />
+      <rect x="23" y="82" width="10" height="8" rx="2" fill="#d9b46d" />
+      <path d="M23,90 L33,90 L36,138 L20,138 Z" fill="#ba362a" opacity="0.92" />
+    </svg>
+  </div>
+
+  <div class="tassel-wrap right" aria-hidden="true">
+    <svg width="52" height="136" viewBox="0 0 56 144">
+      <line x1="28" y1="0" x2="28" y2="26" stroke="#b9362a" stroke-width="2" />
+      <circle cx="28" cy="28" r="5" fill="#d9b46d" stroke="#9e7432" stroke-width="1" />
+      <rect x="14" y="34" width="28" height="28" rx="6" transform="rotate(45 28 48)" fill="#eaf1ed" stroke="#6e8d83" stroke-width="1.5" />
+      <circle cx="28" cy="48" r="4.5" fill="#ba362a" />
+      <line x1="28" y1="68" x2="28" y2="82" stroke="#b9362a" stroke-width="2" />
+      <rect x="23" y="82" width="10" height="8" rx="2" fill="#d9b46d" />
+      <path d="M23,90 L33,90 L36,138 L20,138 Z" fill="#ba362a" opacity="0.92" />
+    </svg>
+  </div>
+
+  <!-- 顶部栏 -->
+  <header class="top-bar">
+    <div class="brand-mark">
+      <div class="brand-seal">签</div>
+      <span>云山晓寺 · 问程问缘</span>
+    </div>
+    <button class="sound-toggle" id="soundToggle" type="button" aria-label="切换音效">
+      <span id="soundIcon">🔊</span>
+      <span id="soundLabel">声效开启</span>
+    </button>
+  </header>
+
+  <!-- 主标题 -->
+  <section class="hero-header">
+    <h1 class="main-title">每日一签</h1>
+    <div class="subtitle-line">锦程桃花 · 随手一摇</div>
+  </section>
+
+  <!-- 主体交互区 -->
+  <main class="main-container">
+    <section class="altar-stage" id="altarStage">
+      <canvas id="incense-canvas" aria-hidden="true"></canvas>
+
+      <!-- 天青瓷香炉 -->
+      <svg class="censer-deco" width="76" height="68" viewBox="0 0 80 72" aria-hidden="true">
+        <defs>
+          <linearGradient id="celadonCenser" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#a8c3b8" />
+            <stop offset="55%" stop-color="#76978d" />
+            <stop offset="100%" stop-color="#4e6b62" />
+          </linearGradient>
+        </defs>
+        <line x1="34" y1="22" x2="33" y2="4" stroke="#8b6b4c" stroke-width="1.4" />
+        <line x1="40" y1="22" x2="40" y2="2" stroke="#8b6b4c" stroke-width="1.4" />
+        <line x1="46" y1="22" x2="47" y2="4" stroke="#8b6b4c" stroke-width="1.4" />
+        <circle cx="33" cy="4" r="1.4" fill="#d96734" />
+        <circle cx="40" cy="2" r="1.4" fill="#d96734" />
+        <circle cx="47" cy="4" r="1.4" fill="#d96734" />
+        <path d="M16,24 C8,22 8,36 17,36" fill="none" stroke="url(#celadonCenser)" stroke-width="3.5" />
+        <path d="M64,24 C72,22 72,36 63,36" fill="none" stroke="url(#celadonCenser)" stroke-width="3.5" />
+        <ellipse cx="40" cy="24" rx="22" ry="5" fill="#4f5f59" stroke="#d4b375" stroke-width="1" />
+        <path d="M18,24 C16,44 26,52 40,52 C54,52 64,44 62,24 Z" fill="url(#celadonCenser)" stroke="#5b7a70" stroke-width="1" />
+        <path d="M27,50 L24,64 L29,64 L32,52 Z" fill="#5e7c72" />
+        <path d="M53,50 L56,64 L51,64 L48,52 Z" fill="#5e7c72" />
+        <path d="M38,52 L42,52 L41,66 L39,66 Z" fill="#4f6b62" />
+      </svg>
+
+      <!-- 花梨木签筒 -->
+      <div class="cylinder-anchor">
+        <div class="cylinder-rig" id="cylinderRig">
+          <svg width="190" height="245" viewBox="0 0 190 245" aria-label="花梨木签筒">
+            <defs>
+              <linearGradient id="woodBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#5d3219" />
+                <stop offset="22%" stop-color="#965632" />
+                <stop offset="48%" stop-color="#af6a41" />
+                <stop offset="78%" stop-color="#7c4424" />
+                <stop offset="100%" stop-color="#4e2914" />
+              </linearGradient>
+              <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#9c7432" />
+                <stop offset="30%" stop-color="#e3c07a" />
+                <stop offset="55%" stop-color="#f3d89b" />
+                <stop offset="85%" stop-color="#b88c42" />
+                <stop offset="100%" stop-color="#876327" />
+              </linearGradient>
+              <linearGradient id="bambooStick" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#c9a56b" />
+                <stop offset="45%" stop-color="#f2dab0" />
+                <stop offset="100%" stop-color="#b38d53" />
+              </linearGradient>
+              <clipPath id="cylinderMouthClip">
+                <rect x="28" y="0" width="134" height="114" />
+              </clipPath>
+            </defs>
+
+            <ellipse cx="95" cy="94" rx="46" ry="13" fill="#3a1e0e" stroke="#c89e52" stroke-width="1.5" />
+            <g id="sticksGroup" clip-path="url(#cylinderMouthClip)"></g>
+
+            <path d="M49,94 C49,103 141,103 141,94 L137,226 C137,236 53,236 53,226 Z" fill="url(#woodBody)" />
+            <path d="M49,94 C49,103 141,103 141,94" fill="none" stroke="#d5af6b" stroke-width="2" />
+
+            <path d="M49,108 C49,115 141,115 141,108 L140.5,116 C140.5,123 49.5,123 49.5,116 Z" fill="url(#goldRing)" />
+            <path d="M52,208 C52,216 138,216 138,208 L137.5,217 C137.5,225 52.5,225 52.5,217 Z" fill="url(#goldRing)" />
+
+            <rect x="78" y="138" width="34" height="54" rx="4" fill="#4f6c63" stroke="url(#goldRing)" stroke-width="1.8" />
+            <rect x="82" y="142" width="26" height="46" rx="2" fill="none" stroke="rgba(243,216,155,0.45)" stroke-width="1" />
+            <text x="95" y="162" text-anchor="middle" fill="#f7ead0" font-size="15" font-family="serif" font-weight="bold">灵</text>
+            <text x="95" y="180" text-anchor="middle" fill="#f7ead0" font-size="15" font-family="serif" font-weight="bold">签</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 飞出与落地竹签 -->
+      <div class="fallen-stick-layer">
+        <div class="flying-stick" id="flyingStick">
+          <svg width="14" height="158" viewBox="0 0 14 158">
+            <rect x="2" y="2" width="10" height="154" rx="3" fill="url(#bambooStick)" stroke="#8c6a38" stroke-width="0.8" />
+            <rect x="2" y="2" width="10" height="18" rx="3" fill="#ba362a" />
+            <line x1="2" y1="62" x2="12" y2="62" stroke="#9e7b47" stroke-width="1" />
+            <line x1="2" y1="112" x2="12" y2="112" stroke="#9e7b47" stroke-width="1" />
+          </svg>
+        </div>
+
+        <div class="fallen-stick-hitbox" id="fallenStickBtn" role="button" tabindex="0" aria-label="点击抽出签文">
+          <div class="fallen-stick-visual">
+            <svg width="176" height="18" viewBox="0 0 176 18">
+              <defs>
+                <linearGradient id="fallenStickGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f7e3bb" />
+                  <stop offset="50%" stop-color="#e2be82" />
+                  <stop offset="100%" stop-color="#b58d50" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="3" width="172" height="12" rx="4" fill="url(#fallenStickGrad)" stroke="#7b5a2c" stroke-width="1" />
+              <rect x="2" y="3" width="22" height="12" rx="4" fill="#ba362a" />
+              <line x1="68" y1="3" x2="68" y2="15" stroke="#9b7843" stroke-width="1.2" />
+              <line x1="122" y1="3" x2="122" y2="15" stroke="#9b7843" stroke-width="1.2" />
+              <text x="95" y="12" text-anchor="middle" fill="#4d3419" font-size="8.5" font-family="serif" font-weight="bold" id="stickNumLabel">灵签</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 供桌 -->
+      <div class="altar-table" aria-hidden="true">
+        <div class="table-top">
+          <div class="table-mat"></div>
+        </div>
+        <div class="table-front"></div>
+        <div class="table-apron"></div>
+      </div>
+    </section>
+
+    <div class="stage-status" id="stageStatus">签筒已备 · 请君一摇</div>
+
+    <div class="action-area" id="actionArea">
+      <button class="temple-btn" id="shakeBtn" type="button">轻摇签筒</button>
+      <div class="click-stick-hint" id="stickHint" style="display:none;">请点击供桌上的竹签抽出签文</div>
+    </div>
+
+    <!-- 宋锦卷轴展示区 -->
+    <section class="scroll-section" id="scrollSection" aria-live="polite">
+      <div class="scroll-roller"></div>
+      <div class="brocade-mount">
+        <article class="xuan-paper">
+          <div class="paper-inner-frame">
+            <div class="slip-header">
+              <div class="slip-num-box">
+                <span class="slip-number" id="slipNumber">第一签</span>
+                <h2 class="slip-title" id="slipTitle">「如沐春风」</h2>
+              </div>
+              <span class="slip-grade" id="slipGrade">上上签</span>
+            </div>
+
+            <div class="slip-poem-box">
+              <div class="slip-poem-label">· 签 诗 ·</div>
+              <div class="slip-poem" id="slipPoem"></div>
+            </div>
+
+            <div class="slip-section-block">
+              <div class="block-tag">解签</div>
+              <p class="slip-interpretation" id="slipInterpretation"></p>
+            </div>
+
+            <div class="yiji-grid">
+              <div class="yiji-card">
+                <div class="yiji-badge yi">◉ 今日宜</div>
+                <div class="yiji-tags" id="slipYi"></div>
+              </div>
+              <div class="yiji-card">
+                <div class="yiji-badge ji">◎ 今日忌</div>
+                <div class="yiji-tags" id="slipJi"></div>
+              </div>
+            </div>
+
+            <div class="slip-quote-row">
+              <div class="quote-content">
+                <div class="block-tag">今日寄语</div>
+                <p class="quote-text" id="slipQuote"></p>
+              </div>
+              <div class="vermilion-stamp" aria-hidden="true">
+                <span>每</span><span>日</span>
+                <span>一</span><span>签</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="scroll-roller"></div>
+
+      <div class="scroll-actions">
+        <button class="temple-btn" id="drawAgainBtn" type="button">再求一签</button>
+        <button class="secondary-btn" id="downloadPosterBtn" type="button">保存签文画卷</button>
+        <button class="secondary-btn" id="copyTextBtn" type="button">复制签文</button>
+      </div>
+    </section>
+
+    <!-- 抽签历史区 -->
+    <section class="history-section" id="historySection">
+      <div class="history-header">
+        <h3 class="history-title">📜 往签小记</h3>
+        <button class="history-clear" id="clearHistoryBtn" type="button">清空记录</button>
+      </div>
+      <div id="historyContainer">
+        <div class="history-empty">尚未求签，摇动签筒即可留存今日记录</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+       * 1. 36支「工作日特供 · 职场顺意 & 桃花缘分」原创签文库
+       * ===================================================================== */
+      const SLIPS = [
+        {
+          id: 1, num: "第一签", title: "「如沐春风」", grade: "上上签",
+          poem: ["早起晴光入案台，", "难关忽似雪消开。", "莫疑今日何多顺，", "原是财神来帮差。"],
+          interpretation: "今日诸事如顺水行舟，难搞的需求突然自己变简单，连平时挑刺的人都格外和气。只管稳稳接住这份好手气，今天适合把压箱底的事痛快了结。",
+          yi: ["推大事", "喝美式", "准时走"],
+          ji: ["内耗", "揽闲事", "皱眉"],
+          quote: "今日气场两米八，连打印机都不敢卡你的纸。"
+        },
+        {
+          id: 2, num: "第二签", title: "「桃花照影」", grade: "上签",
+          poem: ["茶水间外步生香，", "偶一回眸似旧妆。", "莫道工位无风景，", "有人悄悄把你望。"],
+          interpretation: "今天你的好人缘与桃花运悄悄上线。可能是走廊里多看你一眼的身影，可能是顺手多递给你的一块小甜点。别总埋头盯屏幕，偶尔抬抬头，眼神会撞上温柔。",
+          yi: ["微笑", "喷香水", "买奶茶"],
+          ji: ["低头族", "板着脸", "宅工位"],
+          quote: "今日颜值自动加三分，记得多在光亮处走动。"
+        },
+        {
+          id: 3, num: "第三签", title: "「神仙摸鱼」", grade: "中吉签",
+          poem: ["案头文卷叠如山，", "偷得茶香半刻闲。", "莫问神仙何处去，", "云端正饮桂花茶。"],
+          interpretation: "正事固然要做，但脑子这台机器也需要凉快一下。今日效率的秘诀在于张弛有度——干完核心那一桩，剩下的时间不妨心安理得喝口茶、聊两句闲天，灵感往往就在摸鱼时蹦出来。",
+          yi: ["摸鱼", "吃零食", "伸懒腰"],
+          ji: ["死磕", "假装忙", "忍着"],
+          quote: "适当发呆不是偷懒，是给灵魂充个电。"
+        },
+        {
+          id: 4, num: "第四签", title: "「贵人相助」", grade: "上上签",
+          poem: ["山重水复正发愁，", "忽有高人伸手留。", "三言两语点迷津，", "胜过独自苦钻研。"],
+          interpretation: "卡住你一阵子的工作难题，今天极易遇上懂行的人随口点拨两句便豁然开朗。遇到拿不准的事别自己硬扛，大方去问一声靠谱的搭档，省心又省力。",
+          yi: ["请教", "组队", "说谢谢"],
+          ji: ["硬扛", "逞强", "憋大招"],
+          quote: "好风凭借力，会借力的人走得最轻松。"
+        },
+        {
+          id: 5, num: "第五签", title: "「暗香浮动」", grade: "中吉签",
+          poem: ["屏幕微亮跳新言，", "字里行间似带甜。", "莫急低头猜用意，", "且回一句笑春风。"],
+          interpretation: "今天有让人嘴角上扬的聊天缘分。不论是心仪之人发来一句看似平常的问候，还是平时高冷的对象忽然热情起来，都别绷着回复「好的」，接得俏皮一点，故事才好往下写。",
+          yi: ["回消息", "发表情包", "赴约"],
+          ji: ["已读不回", "装高冷", "乱猜"],
+          quote: "心意这种事，你往前挪半步，对方就敢走九步。"
+        },
+        {
+          id: 6, num: "第六签", title: "「避坑平安」", grade: "小吉签",
+          poem: ["八方飞来无名锅，", "偏从你肩轻轻过。", "莫问何以独安好，", "全因平时积德多。"],
+          interpretation: "今天周围或许有些莫名其妙的急活或小风波，但奇异的是，它们大多绕着你的工位走了。稳稳守住自己的节奏，不主动往是非里凑，就能安安稳稳度过神仙般的一天。",
+          yi: ["闭麦", "干正事", "早下班"],
+          ji: ["抢答", "凑热闹", "吃瓜吐籽"],
+          quote: "只要我隐身得够自然，黑锅就找不到我头上。"
+        },
+        {
+          id: 7, num: "第七签", title: "「锦鲤附体」", grade: "上上签",
+          poem: ["晨起喜鹊站枝头，", "好事成双不用求。", "若有抽签赢茶礼，", "今日手气最风流。"],
+          interpretation: "今天偏财运与职场小惊喜双双在线！抢拼单红包容易当手气最佳，下午茶点单说不定有人请客，连提上去的方案都大概率一遍过。财神最喜欢往笑脸兜里塞糖。",
+          yi: ["拼手气", "提方案", "请客"],
+          ji: ["怯场", "悲观", "忘带伞"],
+          quote: "今天你就是工位方圆十米内的头号锦鲤。"
+        },
+        {
+          id: 8, num: "第八签", title: "「春心初动」", grade: "上签",
+          poem: ["街角春风吹衣袂，", "不经意间惹心扉。", "莫怪今朝多走神，", "原是桃花来叩门。"],
+          interpretation: "一段轻松有趣的缘分正在靠近，也许出现在下班路上的咖啡店，也许是朋友局里刚认识的新面孔，甚至只是兴趣同好群里聊得来的人。保持好奇与松弛，好事自会发生。",
+          yi: ["出门", "换新衣", "赴新局"],
+          ji: ["宅到底", "拒绝社交", "摆臭脸"],
+          quote: "多去人间走走，才好撞见那个刚好也在找你的人。"
+        },
+        {
+          id: 9, num: "第九签", title: "「口吐莲花」", grade: "上签",
+          poem: ["千言万语理不清，", "今日开口字字金。", "莫怕台上众目视，", "从容一笑定乾坤。"],
+          interpretation: "今天你的表达力与说服力意外地在线。无论开会发言、对接需求还是和人沟通，原本绕嘴的事三两句就能说明白，让人频频点头。有话想说、有功想邀，挑今天准没错。",
+          yi: ["发言", "汇报", "夸人"],
+          ji: ["沉默", "含糊", "抢话"],
+          quote: "今天连你随便讲的冷笑话，别人都会觉得很有道理。"
+        },
+        {
+          id: 10, num: "第十签", title: "「镜花水月」", grade: "平签",
+          poem: ["别人笑意本寻常，", "莫把客套当情长。", "且将真心收一寸，", "留给真正值当郎。"],
+          interpretation: "今天容易误把社交礼貌当成暗送秋波——人家顺手帮你按个电梯、夸句衣服好看，没必要立刻在心里演完八十集连续剧。稳住心跳观察三日，真桃花经得起慢火细看。",
+          yi: ["喝冰水", "看风景", "专心搞钱"],
+          ji: ["恋爱脑", "过度脑补", "秒上头"],
+          quote: "礼貌不是喜欢，先搞钱再谈风月也不迟。"
+        },
+        {
+          id: 11, num: "第十一签", title: "「清风徐来」", grade: "中吉签",
+          poem: ["指尖飞舞键盘轻，", "积压杂务一扫清。", "莫道今日何其快，", "心无旁骛自生风。"],
+          interpretation: "今日心境难得清净，只要戴上耳机进入状态，平时磨蹭两小时的活今天半小时就能收工。早点把活干漂亮，剩下的时间无论发呆还是提前收拾包都理直气壮。",
+          yi: ["戴耳机", "清待办", "喝黑咖"],
+          ji: ["刷手机", "反复改", "走神"],
+          quote: "专注干活一小时，快乐摸鱼一整天。"
+        },
+        {
+          id: 12, num: "第十二签", title: "「甜蜜投喂」", grade: "上签",
+          poem: ["不知谁家带甜点，", "恰好分到你桌面。", "人间小满胜万全，", "一口甜香解疲倦。"],
+          interpretation: "今日人缘指数爆表，极有可能收到同事分享的零食、奶茶或小礼物，或者有人顺路帮你带了一杯热饮。别客气，笑着接下这份温柔，顺手夸一句对方眼光好，快乐直接翻倍。",
+          yi: ["吃东西", "分享", "夸同事"],
+          ji: ["过度客套", "苦脸", "独食"],
+          quote: "有人惦记着投喂你，说明你在大家心里挺可爱的。"
+        },
+        {
+          id: 13, num: "第十三签", title: "「暗渡陈仓」", grade: "中吉签",
+          poem: ["明面忙碌装勤恳，", "暗里早已定乾坤。", "莫要急着显山露水，", "留手余地好转身。"],
+          interpretation: "工作里最聪明的节奏，是手里完成八分，嘴上先说五分。今天不必把进度条拉得太满，给自己留出一点检查和喘息的缝隙，既显得稳重，真有临时变动也能从容接招。",
+          yi: ["留余地", "备份", "稳步走"],
+          ji: ["打包票", "交太急", "全盘托出"],
+          quote: "永远给自己留二十分余量，才不至于被临时需求打乱阵脚。"
+        },
+        {
+          id: 14, num: "第十四签", title: "「旧人忽至」", grade: "小吉签",
+          poem: ["久未联系名字跳，", "忽忆当年旧时光。", "莫问此番何意态，", "淡然相笑两不妨。"],
+          interpretation: "今天可能会意外刷到某位故人的近况，或者收到一条久违的问候。不必急着翻找过去的心事，把心态放得像春风一样轻快——故人重逢图个自在，合适就多聊两句，不合适便挥挥手。",
+          yi: ["平常心", "看云", "吃甜品"],
+          ji: ["翻旧账", "念旧", "熬夜聊"],
+          quote: "过去的人若还能让你微笑，那便是最好的重逢。"
+        },
+        {
+          id: 15, num: "第十五签", title: "「得失之间」", grade: "平签",
+          poem: ["方案改过三五回，", "莫因微瑕伤心神。", "天下本无十全事，", "交差落袋便是真。"],
+          interpretation: "如果今天遇上反复修改、要求来回横跳的情况，千万别往心里去——那不是否定你的能力，只是需求方自己还没想清楚。照着改完准点下班，把烦恼留在公司门内。",
+          yi: ["深呼吸", "放过自己", "喝花茶"],
+          ji: ["钻牛角尖", "生闷气", "带回家"],
+          quote: "修改意见是给工作的，不是给你这个人的，别替别人伤心。"
+        },
+        {
+          id: 16, num: "第十六签", title: "「盛装相逢」", grade: "上签",
+          poem: ["衣衫整洁神采飞，", "镜中自有春风归。", "今日出门宜亮眼，", "说不定撞好缘媒。"],
+          interpretation: "人靠衣装不是虚言，今天稍微花五分钟挑件顺眼的衣服、整理下头发，整个人的桃花磁场都会亮起来。别觉得上班随便穿穿就行，体面好看的自己，连路过的风都偏爱几分。",
+          yi: ["打扮", "花钱买衣", "抬头走"],
+          ji: ["邋遢", "驼背", "凑合"],
+          quote: "今天状态这么好，不出去被人夸两句简直亏了。"
+        },
+        {
+          id: 17, num: "第十七签", title: "「独辟蹊径」", grade: "上签",
+          poem: ["众人皆走独木桥，", "偏你侧畔觅新招。", "莫疑奇想太荒唐，", "妙手偶得最逍遥。"],
+          interpretation: "正路堵车的时候，往往旁边的小路畅通无阻。今天脑子里冒出的某个看起来有点跳脱的点子，先别急着否定它，稍微打磨一下，说不定正是让团队眼前一亮的妙招。",
+          yi: ["记灵感", "试新招", "换思路"],
+          ji: ["走老路", "自我否定", "死板"],
+          quote: "大家都这么做不代表只有这一种做法，大胆想想看。"
+        },
+        {
+          id: 18, num: "第十八签", title: "「红线微牵」", grade: "上上签",
+          poem: ["月老翻书忽停笔，", "红线轻牵两相知。", "莫叹良缘来得晚，", "刚好都在最好时。"],
+          interpretation: "极旺的正缘信号！如果你正和某人处于暧昧或互相试探阶段，今天特别适合迈出确认心意的一步；单身者近期也容易通过靠谱朋友或日常场合，遇见相处舒服的人。",
+          yi: ["表白", "约饭", "答应邀约"],
+          ji: ["拧巴", "试探太久", "退缩"],
+          quote: "对的人不用你踮脚去够，你们站在一起就刚好齐眉。"
+        },
+        {
+          id: 19, num: "第十九签", title: "「以退为进」", grade: "中吉签",
+          poem: ["争来争去伤和气，", "不如轻笑让三分。", "退后一步看全局，", "反倒赢得满堂春。"],
+          interpretation: "今天在讨论里遇到意见相左时，不必急着当场赢下嘴仗。微笑着退半步听听对方的逻辑，往往反倒能显得你格局宽敞、情绪稳定，大家最后还是会服气你的稳重。",
+          yi: ["倾听", "微笑", "留体面"],
+          ji: ["抬杠", "急眼", "死磕"],
+          quote: "赢了道理输了人缘最不划算，聪明人只看最终结果。"
+        },
+        {
+          id: 20, num: "第二十签", title: "「下班如风」", grade: "上上签",
+          poem: ["暮色才染西楼檐，", "手中正事已收官。", "收拾行囊快步走，", "晚风邀君去加餐。"],
+          interpretation: "打工人最高规格的吉兆！今日一切推进得严丝合缝，没有临下班前五分钟突然发来的紧急消息，也不会被无意义的长会拖住脚。准点关电脑走人，今晚的夜色和美食全归你。",
+          yi: ["准点溜", "吃大餐", "逛夜市"],
+          ji: ["磨蹭", "主动加班", "盯群消息"],
+          quote: "下班铃响起的那一刻，你的身份就切换成自由自在的散仙了。"
+        },
+        {
+          id: 21, num: "第二十一签", title: "「心有灵犀」", grade: "上签",
+          poem: ["话未说尽意先通，", "相视一笑胜千言。", "世间最难是合拍，", "恰好今日撞个满。"],
+          interpretation: "今天特别容易感受到「原来你也这么想」的奇妙默契。无论是在工作搭档之间一个眼神就懂了彼此意思，还是和喜欢的人同时发出一模一样的感叹，这种轻盈的共振最让人心动。",
+          yi: ["分享日常", "聊闲天", "合作"],
+          ji: ["独自闷着", "懒得解释", "疏远"],
+          quote: "能接住你奇奇怪怪梗的人，本身就是一种稀缺的浪漫。"
+        },
+        {
+          id: 22, num: "第二十二签", title: "「定心神丹」", grade: "中吉签",
+          poem: ["事多如麻莫心慌，", "列张清单排成行。", "做完一件划一道，", "天下大事皆平常。"],
+          interpretation: "任务堆在一起看确实吓人，但拆开来看不过是一件件十来分钟的小事。今天别盯着那一整座山发愁，挑最顺手的一块搬完划掉，划线的爽感会带你一口气清光桌面。",
+          yi: ["列清单", "先干小的", "喝温水"],
+          ji: ["干瞪眼", "焦虑", "乱序"],
+          quote: "山再高也是台阶拼出来的，先迈第一级再说。"
+        },
+        {
+          id: 23, num: "第二十三签", title: "「暧昧微醺」", grade: "中吉签",
+          poem: ["半真半假几句笑，", "耳根微热心轻跳。", "莫急追问是与非，", "且享春风正袅袅。"],
+          interpretation: "如果最近和某个人正处在说话带点试探、眼神又忍不住多停一秒的阶段，别急着用直尺去量关系进度。有些模糊的微醺感本来就很迷人，多吃几顿饭、多散几次步，答案自己会熟透。",
+          yi: ["多相处", "留悬念", "听情歌"],
+          ji: ["逼问", "急于求成", "冷战"],
+          quote: "花开以前，含苞待放的那几天其实也很香。"
+        },
+        {
+          id: 24, num: "第二十四签", title: "「明哲保身」", grade: "平签",
+          poem: ["茶水间里风波起，", "东说短长西说非。", "微笑点头端杯走，", "清清白白一身轻。"],
+          interpretation: "今日办公室的八卦雷达可能会响起来，切记听听就过，千万别跟着添油加醋站队表态。热闹是别人的，安稳是自己的；嘴严一点，能帮你省下八成莫名其妙的麻烦。",
+          yi: ["吃瓜不传", "喝茶", "干正事"],
+          ji: ["传话", "站队", "乱点评"],
+          quote: "不往是非里扔石头，水花就不会溅到自己身上。"
+        },
+        {
+          id: 25, num: "第二十五签", title: "「升职加薪」", grade: "上上签",
+          poem: ["辛勤耕耘已有年，", "今日花开满树红。", "莫怪旁人频赞许，", "真金终须露锋芒。"],
+          interpretation: "你之前默默攒下的功劳和口碑，正在慢慢汇成看得到的回报！近期在评优、加薪、换好项目或拿新机会上都有不错的暗流涌动。别不好意思争取，属于你的果子该熟了。",
+          yi: ["亮成绩", "谈回报", "自信"],
+          ji: ["谦虚过头", "透明人", "退让"],
+          quote: "你值得一份配得上你实力的肯定与报酬。"
+        },
+        {
+          id: 26, num: "第二十六签", title: "「独美亦欢」", grade: "小吉签",
+          poem: ["无风无雨自成春，", "何必等谁来点灯。", "买朵鲜花放桌角，", "自个儿看也十分俊。"],
+          interpretation: "暂未遇到心仪之人也完全不要紧！单身时的快乐在于时间、金钱和情绪百分百归自己支配。今天给自己工位买束便宜漂亮的小花，心情明亮起来，好桃花迟早循着光找过来。",
+          yi: ["买花", "花钱", "逛书店"],
+          ji: ["将就", "叹气", "羡慕别人"],
+          quote: "先把自己的小日子过得花团锦簇，才好迎接同样精彩的人。"
+        },
+        {
+          id: 27, num: "第二十七签", title: "「破冰化雪」", grade: "中吉签",
+          poem: ["前日些许小误会，", "隔夜冰霜渐渐融。", "主动递出半步笑，", "春风依旧暖融融。"],
+          interpretation: "无论是和搭档卡住的沟通、还是和喜欢的人之间的一点小别扭，今天都是非常好的破冰日。不需要低声下气认错，一句自然的「中午一起吃个饭吗」，僵局立马松动。",
+          yi: ["主动开口", "发笑脸", "和解"],
+          ji: ["冷暴力", "要面子", "拖过夜"],
+          quote: "先递台阶的人不是输了，是先一步赢回了舒心。"
+        },
+        {
+          id: 28, num: "第二十八签", title: "「神清气爽」", grade: "上签",
+          poem: ["午后阳光透窗棂，", "咖啡香里醒精神。", "昨日倦意一扫尽，", "今日干活如御风。"],
+          interpretation: "难得遇到精神头这么足的一天！思路清晰、手脚利索，连平时看着头疼的表格或文档都顺眼了不少。趁着这份好状态，把最需要动脑筋的那块硬骨头啃下来，成就感直接拉满。",
+          yi: ["攻克难题", "喝咖啡", "晒太阳"],
+          ji: ["虚度状态", "犯懒", "分心"],
+          quote: "状态在线的时候干活，事半功倍得像开了挂。"
+        },
+        {
+          id: 29, num: "第二十九签", title: "「花开并蒂」", grade: "上上签",
+          poem: ["左手公事顺风顺，", "右手桃花正含春。", "莫问此签何处好，", "事业风月两相宜。"],
+          interpretation: "极其罕见的双吉签！工作上推进顺畅、少有阻力，感情或人缘上也有温暖甜蜜的互动在等着你。今天无论是签合同、约见面，还是给心上人送点小关怀，成功率都奇高无比。",
+          yi: ["表心意", "签单", "约会"],
+          ji: ["瞻前顾后", "宅家", "冷言冷语"],
+          quote: "今天连风都在撮合你的好事，大胆往前走一步！"
+        },
+        {
+          id: 30, num: "第三十签", title: "「微瑕莫究」", grade: "小吉签",
+          poem: ["雕梁画栋已九成，", "莫在角落抠微尘。", "早早落笔收工去，", "夕阳还在等归人。"],
+          interpretation: "你是不是又为了一个别人根本看不出来的对齐细节或措辞反复纠结半小时？先做到九十分发出去，就已经赢过绝大多数人了。把时间留给下班后的快乐生活，比什么都划算。",
+          yi: ["及时交稿", "利落", "准点走"],
+          ji: ["强迫症", "抠细节", "拖延"],
+          quote: "完成比完美更重要，下班比加班更健康。"
+        },
+        {
+          id: 31, num: "第三十一签", title: "「星夜私语」", grade: "中吉签",
+          poem: ["白日忙碌各奔西，", "夜幕低垂话匣开。", "莫嫌今日相遇晚，", "灯火阑珊最动人。"],
+          interpretation: "白天的工位忙归忙，但真正属于你的桃花信号藏在傍晚以后。下班后的顺路同行、夜晚的一通长聊、或者共同吐槽某件趣事，都会让两个人的距离悄悄拉近一大截。",
+          yi: ["夜聊", "散步", "喝小酒"],
+          ji: ["早关机", "敷衍", "扫兴"],
+          quote: "白天的风用来吹散烦恼，晚上的风刚好用来吹动心跳。"
+        },
+        {
+          id: 32, num: "第三十二签", title: "「换个风景」", grade: "小吉签",
+          poem: ["久坐方寸易沉闷，", "换张椅子换杯茶。", "哪怕只是绕街走，", "风里也能捡精华。"],
+          interpretation: "如果在工位上坐得脑仁发木、对着屏幕半天敲不出一个字，别硬坐在那儿跟自己较劲了。去楼下走一圈、买杯没喝过的新口味饮品、或者换条路回家，念头立刻活泛起来。",
+          yi: ["出门", "买新饮品", "兜风"],
+          ji: ["久坐", "干熬", "叹气"],
+          quote: "动一动脚步，卡住的思路往往就跟着通了。"
+        },
+        {
+          id: 33, num: "第三十三签", title: "「逢凶化吉」", grade: "上签",
+          poem: ["眼看小舟将触礁，", "忽起一阵顺风潮。", "莫怪虚惊一场过，", "从此更知水深浅。"],
+          interpretation: "今天可能会遇到一个吓你一跳的小状况——比如差点发错文件、临时改时间或者漏看一条消息——但别慌，它最终会以一种温和甚至有点搞笑的方式顺利化解，有惊无险。",
+          yi: ["冷静核对", "诚恳补救", "笑一笑"],
+          ji: ["自乱阵脚", "甩锅", "慌张"],
+          quote: "只要问题能解决，那就根本不算大事。"
+        },
+        {
+          id: 34, num: "第三十四签", title: "「意中人近」", grade: "上签",
+          poem: ["寻寻觅觅望远山，", "却不知花在眼前。", "留心身边常伴影，", "温柔原在熟悉间。"],
+          interpretation: "有些美好的缘分其实并不在遥远的网络或陌生的聚会里，而是在你日常熟悉的环境之中——那个总是顺手帮你拿东西、默默记住你口味的人，或许正悄悄对你上心呢。",
+          yi: ["留心身边", "多对视", "约午饭"],
+          ji: ["只看远方", "粗线条", "迟钝"],
+          quote: "偶尔也看看身边那个总对你有空的人吧。"
+        },
+        {
+          id: 35, num: "第三十五签", title: "「财气随身」", grade: "中吉签",
+          poem: ["风花雪月固然好，", "兜里有钱更潇洒。", "今日踏实走一步，", "胜过空想千百回。"],
+          interpretation: "桃花虽美，银子最真。今天把精力重点放在能直接产出成果的正事上，做好一件就踏实一件。当你专注认真、气定神闲地把事儿办漂亮时，那种自带光芒的魅力反而最招桃花。",
+          yi: ["搞钱", "办实事", "攒积分"],
+          ji: ["空想", "摸鱼过头", "冲动买"],
+          quote: "认真搞钱的人最迷人，荷包鼓了底气自然足。"
+        },
+        {
+          id: 36, num: "第三十六签", title: "「满园春色」", grade: "上上签",
+          poem: ["千般俗务如轻羽，", "满眼风光似画图。", "工作顺意桃花笑，", "人间今日最舒心。"],
+          interpretation: "恭喜抽中今日份「万事顺遂」满级体验卡！今天无论做什么都自带一点微风般的从容，同事可爱、事情好办、心情明亮，下班后还有好风景相候。带着笑意度过这美好的一天吧！",
+          yi: ["出门", "花钱", "吃东西"],
+          ji: ["皱眉", "熬夜", "想太多"],
+          quote: "今天宜开心、宜发光、宜被世界偏爱。"
+        }
+      ];
+
+      /* =====================================================================
+       * 2. Web Audio 合成音效
+       * ===================================================================== */
+      class TempleAudio {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+        playBambooRattle(intensity = 0.8) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const filter = ctx.createBiquadFilter();
+
+          osc.type = "triangle";
+          const baseFreq = 640 + Math.random() * 520;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.45, now + 0.045);
+
+          filter.type = "bandpass";
+          filter.frequency.value = 1400 + Math.random() * 600;
+          filter.Q.value = 3.5;
+
+          const vol = Math.min(0.22, 0.08 + intensity * 0.12);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+        playStickDrop(volume = 0.28) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(175, now + 0.075);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+        playTempleChime() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [528, 1056, 1588].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            const peak = 0.075 / (idx + 1);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(peak, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + (1.6 - idx * 0.35));
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 1.7);
+          });
+        }
+      }
+      const audio = new TempleAudio();
+
+      /* =====================================================================
+       * 3. 飘浮微光花瓣 + 素白袅袅香烟 (HTML5 Canvas)
+       * ===================================================================== */
+      function initAmbientCanvas() {
+        const canvas = document.getElementById("ambient-canvas");
+        const ctx = canvas.getContext("2d");
+        const motes = [];
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = window.innerWidth * dpr;
+          canvas.height = window.innerHeight * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        for (let i = 0; i < 24; i++) {
+          motes.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 1.8 + Math.random() * 2.8,
+            vx: (Math.random() - 0.3) * 0.32,
+            vy: 0.22 + Math.random() * 0.36,
+            alpha: 0.25 + Math.random() * 0.4,
+            phase: Math.random() * Math.PI * 2,
+            isPetal: i % 3 === 0
+          });
+        }
+
+        function tick() {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          motes.forEach((m) => {
+            m.phase += 0.02;
+            m.x += m.vx + Math.sin(m.phase) * 0.28;
+            m.y += m.vy;
+            if (m.y > window.innerHeight + 12) {
+              m.y = -12;
+              m.x = Math.random() * window.innerWidth;
+            }
+            if (m.x > window.innerWidth + 12) m.x = -12;
+
+            ctx.save();
+            ctx.translate(m.x, m.y);
+            ctx.rotate(m.phase * 0.7);
+            if (m.isPetal) {
+              ctx.fillStyle = `rgba(229, 174, 168, ${m.alpha})`;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, m.r * 1.4, m.r * 0.85, 0, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = `rgba(226, 190, 121, ${m.alpha * 0.75})`;
+              ctx.beginPath();
+              ctx.arc(0, 0, m.r * 0.7, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          });
+          requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      function initIncenseSmoke() {
+        const canvas = document.getElementById("incense-canvas");
+        const ctx = canvas.getContext("2d");
+        const particles = [];
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        function spawnParticle() {
+          const rect = canvas.getBoundingClientRect();
+          const isMobile = window.innerWidth <= 600;
+          const originX = isMobile ? 44 : 64;
+          const originY = rect.height - (isMobile ? 132 : 146);
+
+          particles.push({
+            x: originX + (Math.random() - 0.5) * 8,
+            y: originY,
+            vx: (Math.random() - 0.35) * 0.24,
+            vy: -(0.42 + Math.random() * 0.35),
+            radius: 3 + Math.random() * 5,
+            alpha: 0,
+            maxAlpha: 0.26 + Math.random() * 0.14,
+            life: 0,
+            maxLife: 185 + Math.random() * 85,
+            phase: Math.random() * Math.PI * 2,
+            freq: 0.025 + Math.random() * 0.02
+          });
+        }
+
+        function tick() {
+          const rect = canvas.getBoundingClientRect();
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          if (Math.random() < 0.35 && particles.length < 70) spawnParticle();
+
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.life += 1;
+            const progress = p.life / p.maxLife;
+            if (progress >= 1) {
+              particles.splice(i, 1);
+              continue;
+            }
+            p.x += p.vx + Math.sin(p.life * p.freq + p.phase) * 0.35;
+            p.y += p.vy;
+            p.radius += 0.13;
+            p.alpha = progress < 0.2 ? (progress / 0.2) * p.maxAlpha : (1 - (progress - 0.2) / 0.8) * p.maxAlpha;
+
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
+            grad.addColorStop(0, `rgba(255, 255, 255, ${p.alpha})`);
+            grad.addColorStop(0.55, `rgba(232, 240, 236, ${p.alpha * 0.45})`);
+            grad.addColorStop(1, "rgba(232, 240, 236, 0)");
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      /* =====================================================================
+       * 4. 构建签筒内竹签
+       * ===================================================================== */
+      const sticksGroup = document.getElementById("sticksGroup");
+      const stickNodes = [];
+
+      function buildCylinderSticks() {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const count = 20;
+        for (let i = 0; i < count; i++) {
+          const ratio = i / (count - 1);
+          const baseX = 62 + ratio * 66 + (Math.random() - 0.5) * 4;
+          const baseY = 16 + Math.random() * 14;
+          const baseAngle = (ratio - 0.5) * 20 + (Math.random() - 0.5) * 4;
+
+          const g = document.createElementNS(svgNS, "g");
+          g.setAttribute("transform", `translate(${baseX}, ${baseY}) rotate(${baseAngle} 3 88)`);
+
+          const rect = document.createElementNS(svgNS, "rect");
+          rect.setAttribute("x", "0");
+          rect.setAttribute("y", "0");
+          rect.setAttribute("width", "6");
+          rect.setAttribute("height", "96");
+          rect.setAttribute("rx", "2");
+          rect.setAttribute("fill", "url(#bambooStick)");
+          rect.setAttribute("stroke", "#7d5e31");
+          rect.setAttribute("stroke-width", "0.6");
+
+          const tip = document.createElementNS(svgNS, "rect");
+          tip.setAttribute("x", "0");
+          tip.setAttribute("y", "0");
+          tip.setAttribute("width", "6");
+          tip.setAttribute("height", "12");
+          tip.setAttribute("rx", "2");
+          tip.setAttribute("fill", i % 3 === 0 ? "#ba362a" : "#c7483b");
+
+          g.appendChild(rect);
+          g.appendChild(tip);
+          sticksGroup.appendChild(g);
+
+          stickNodes.push({
+            el: g,
+            baseX,
+            baseY,
+            baseAngle,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      /* =====================================================================
+       * 5. 状态机与抽签记录
+       * ===================================================================== */
+      const STATE = { IDLE: "IDLE", SHAKING: "SHAKING", FALLEN: "FALLEN", REVEALED: "REVEALED" };
+      let gameState = STATE.IDLE;
+      let currentSlip = null;
+      let deckQueue = [];
+      let lastDrawnId = null;
+
+      const HISTORY_KEY = "meiriyiqian_workday_history_v1";
+      let historyList = loadHistory();
+
+      const cylinderRig = document.getElementById("cylinderRig");
+      const flyingStick = document.getElementById("flyingStick");
+      const fallenStickBtn = document.getElementById("fallenStickBtn");
+      const stickNumLabel = document.getElementById("stickNumLabel");
+      const stageStatus = document.getElementById("stageStatus");
+      const shakeBtn = document.getElementById("shakeBtn");
+      const stickHint = document.getElementById("stickHint");
+      const scrollSection = document.getElementById("scrollSection");
+      const soundToggle = document.getElementById("soundToggle");
+      const soundIcon = document.getElementById("soundIcon");
+      const soundLabel = document.getElementById("soundLabel");
+
+      function refillDeck() {
+        deckQueue = [...SLIPS];
+        for (let i = deckQueue.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deckQueue[i], deckQueue[j]] = [deckQueue[j], deckQueue[i]];
+        }
+        if (lastDrawnId && deckQueue[0].id === lastDrawnId && deckQueue.length > 1) {
+          const swapIdx = 1 + Math.floor(Math.random() * (deckQueue.length - 1));
+          [deckQueue[0], deckQueue[swapIdx]] = [deckQueue[swapIdx], deckQueue[0]];
+        }
+      }
+
+      function drawNextSlip() {
+        if (deckQueue.length === 0) refillDeck();
+        const slip = deckQueue.shift();
+        lastDrawnId = slip.id;
+        return slip;
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList.slice(0, 30)));
+        } catch {}
+      }
+
+      function addToHistory(slip) {
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        historyList.unshift({
+          id: slip.id,
+          num: slip.num,
+          title: slip.title,
+          grade: slip.grade,
+          quote: slip.quote,
+          time: timeStr
+        });
+        if (historyList.length > 30) historyList.length = 30;
+        saveHistory();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const container = document.getElementById("historyContainer");
+        if (!historyList.length) {
+          container.innerHTML = `<div class="history-empty">尚未求签，摇动签筒即可留存今日记录</div>`;
+          return;
+        }
+        const grid = document.createElement("div");
+        grid.className = "history-grid";
+        historyList.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "history-item";
+          btn.innerHTML = `
+            <div class="history-item-top">
+              <span>${item.num} · ${item.time}</span>
+              <span class="history-item-grade">${item.grade}</span>
+            </div>
+            <div class="history-item-title">${item.title}</div>
+            <div class="history-item-quote">${item.quote}</div>
+          `;
+          btn.addEventListener("click", () => {
+            const found = SLIPS.find((s) => s.id === item.id);
+            if (found) openSlipScroll(found, false);
+          });
+          grid.appendChild(btn);
+        });
+        container.innerHTML = "";
+        container.appendChild(grid);
+      }
+
+      /* =====================================================================
+       * 6. 摇签与竹签掉落物理动画
+       * ===================================================================== */
+      function startShakingSequence() {
+        if (gameState !== STATE.IDLE) return;
+        gameState = STATE.SHAKING;
+
+        scrollSection.classList.remove("visible");
+        fallenStickBtn.classList.remove("active");
+        shakeBtn.disabled = true;
+        shakeBtn.textContent = "诚心摇签中…";
+        stageStatus.classList.remove("highlight");
+        stageStatus.textContent = "心随风静 · 签筒晃动中";
+
+        currentSlip = drawNextSlip();
+        const shakeDuration = 1800;
+        const startTime = performance.now();
+        let lastRattleAt = 0;
+
+        function animateShake(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / shakeDuration, 1);
+
+          const envelope = Math.sin(t * Math.PI) * (0.6 + 0.4 * Math.sin(t * Math.PI * 0.5));
+          const freq = 0.022;
+          const angle = Math.sin(elapsed * freq) * 14 * envelope;
+          const shiftX = Math.sin(elapsed * freq + 0.4) * 16 * envelope;
+          const shiftY = -Math.abs(Math.cos(elapsed * freq * 1.4)) * 9 * envelope;
+
+          cylinderRig.style.transform = `translate(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px) rotate(${angle.toFixed(2)}deg)`;
+
+          stickNodes.forEach((s) => {
+            const jump = -Math.abs(Math.sin(elapsed * 0.014 + s.phase)) * 18 * envelope;
+            const sway = Math.cos(elapsed * 0.018 + s.phase) * 7 * envelope;
+            const dx = Math.sin(elapsed * 0.02 + s.phase) * 2.5 * envelope;
+            s.el.setAttribute(
+              "transform",
+              `translate(${(s.baseX + dx).toFixed(1)}, ${(s.baseY + jump).toFixed(1)}) rotate(${(s.baseAngle + sway).toFixed(1)} 3 88)`
+            );
+          });
+
+          if (elapsed - lastRattleAt > 115 + Math.random() * 55 && t < 0.92) {
+            audio.playBambooRattle(envelope);
+            lastRattleAt = elapsed;
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animateShake);
+          } else {
+            cylinderRig.style.transform = "translate(0px, 0px) rotate(0deg)";
+            stickNodes.forEach((s) => {
+              s.el.setAttribute("transform", `translate(${s.baseX}, ${s.baseY}) rotate(${s.baseAngle} 3 88)`);
+            });
+            launchFlyingStick();
+          }
+        }
+        requestAnimationFrame(animateShake);
+      }
+
+      function launchFlyingStick() {
+        stageStatus.textContent = "一签跃出 · 正在落案…";
+        audio.playBambooRattle(1);
+
+        const riseDuration = 340;
+        const fallDuration = 760;
+        const bounceDuration = 240;
+        const totalDuration = riseDuration + fallDuration + bounceDuration;
+        const driftX = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 14);
+        const startTime = performance.now();
+        let dropSoundPlayed = false;
+        let bounceSoundPlayed = false;
+
+        flyingStick.style.opacity = "1";
+
+        function animateStick(now) {
+          const elapsed = now - startTime;
+
+          if (elapsed <= riseDuration) {
+            const p = elapsed / riseDuration;
+            const easeOut = 1 - Math.pow(1 - p, 2);
+            const y = -105 * easeOut;
+            const x = driftX * 0.25 * easeOut;
+            const rot = 12 * easeOut;
+            flyingStick.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+          } else if (elapsed <= riseDuration + fallDuration) {
+            const p = (elapsed - riseDuration) / fallDuration;
+            const gravity = p * p;
+            const y = -105 + 215 * gravity;
+            const x = driftX * (0.25 + 0.75 * p);
+            const rot = 12 + 254 * p;
+            flyingStick.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+          } else if (elapsed <= totalDuration) {
+            if (!dropSoundPlayed) {
+              audio.playStickDrop(0.32);
+              dropSoundPlayed = true;
+            }
+            const p = (elapsed - riseDuration - fallDuration) / bounceDuration;
+            const bounce = Math.sin(p * Math.PI) * 14 * (1 - p * 0.4);
+            const y = 110 - bounce;
+            flyingStick.style.transform = `translate(${driftX.toFixed(1)}px, ${y.toFixed(1)}px) rotate(266deg)`;
+            if (p > 0.85 && !bounceSoundPlayed) {
+              audio.playStickDrop(0.14);
+              bounceSoundPlayed = true;
+            }
+          } else {
+            flyingStick.style.opacity = "0";
+            stickNumLabel.textContent = currentSlip.num;
+            fallenStickBtn.classList.add("active");
+            shakeBtn.style.display = "none";
+            stickHint.style.display = "block";
+
+            gameState = STATE.FALLEN;
+            stageStatus.textContent = "竹签已落 · 点击抽出签文";
+            stageStatus.classList.add("highlight");
+            return;
+          }
+          requestAnimationFrame(animateStick);
+        }
+        requestAnimationFrame(animateStick);
+      }
+
+      /* =====================================================================
+       * 7. 展示签文卷轴 & 重置
+       * ===================================================================== */
+      function openSlipScroll(slip, recordHistory = true) {
+        currentSlip = slip;
+        gameState = STATE.REVEALED;
+
+        audio.playTempleChime();
+
+        document.getElementById("slipNumber").textContent = slip.num;
+        document.getElementById("slipTitle").textContent = slip.title;
+
+        const gradeEl = document.getElementById("slipGrade");
+        gradeEl.textContent = slip.grade;
+        gradeEl.classList.toggle("grade-top", slip.grade === "上上签");
+
+        document.getElementById("slipPoem").innerHTML = slip.poem.map((line) => `<div>${line}</div>`).join("");
+        document.getElementById("slipInterpretation").textContent = slip.interpretation;
+
+        document.getElementById("slipYi").innerHTML = slip.yi
+          .map((w) => `<span class="yiji-tag yi">${w}</span>`)
+          .join("");
+        document.getElementById("slipJi").innerHTML = slip.ji
+          .map((w) => `<span class="yiji-tag ji">${w}</span>`)
+          .join("");
+
+        document.getElementById("slipQuote").textContent = slip.quote;
+
+        fallenStickBtn.classList.remove("active");
+        stickHint.style.display = "none";
+        shakeBtn.style.display = "none";
+        stageStatus.classList.remove("highlight");
+        stageStatus.textContent = `${slip.num} ${slip.title} · 已拆签`;
+
+        scrollSection.classList.remove("visible");
+        void scrollSection.offsetWidth;
+        scrollSection.classList.add("visible");
+
+        if (recordHistory) addToHistory(slip);
+
+        setTimeout(() => {
+          scrollSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 80);
+      }
+
+      function resetToIdle() {
+        gameState = STATE.IDLE;
+        scrollSection.classList.remove("visible");
+        fallenStickBtn.classList.remove("active");
+        flyingStick.style.opacity = "0";
+        stickHint.style.display = "none";
+
+        shakeBtn.style.display = "inline-block";
+        shakeBtn.disabled = false;
+        shakeBtn.textContent = "轻摇签筒";
+
+        stageStatus.classList.remove("highlight");
+        stageStatus.textContent = "签筒已备 · 请君一摇";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* =====================================================================
+       * 8. 导出宋锦宣纸长图 (Canvas) & 复制分享
+       * ===================================================================== */
+      function wrapChineseLines(ctx, text, maxWidth) {
+        const lines = [];
+        let line = "";
+        const noStartPunct = /^[，。！？；：、」』）】》·]/;
+        for (const char of text) {
+          if (char === "\n") { lines.push(line); line = ""; continue; }
+          const testLine = line + char;
+          if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+            if (noStartPunct.test(char)) { lines.push(testLine); line = ""; }
+            else { lines.push(line); line = char; }
+          } else { line = testLine; }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function downloadFortunePoster() {
+        if (!currentSlip) return;
+        const width = 900;
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        const fontMain = `"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif`;
+
+        ctx.font = `28px ${fontMain}`;
+        const interpLines = wrapChineseLines(ctx, currentSlip.interpretation, 660);
+
+        ctx.font = `bold 23px ${fontMain}`;
+        const yiLines = wrapChineseLines(ctx, currentSlip.yi.join(" · "), 280);
+        const jiLines = wrapChineseLines(ctx, currentSlip.ji.join(" · "), 280);
+        const yijiRows = Math.max(yiLines.length, jiLines.length);
+
+        ctx.font = `bold 29px ${fontMain}`;
+        const quoteLines = wrapChineseLines(ctx, currentSlip.quote, 540);
+
+        const height = 830 + interpLines.length * 48 + yijiRows * 36 + quoteLines.length * 44;
+        canvas.width = width;
+        canvas.height = height;
+
+        // 1. 宋锦天青绫边背景
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+        bgGrad.addColorStop(0, "#d8e4de");
+        bgGrad.addColorStop(1, "#cad9d2");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 上下花梨木轴
+        const rollerGrad = ctx.createLinearGradient(0, 14, 0, 38);
+        rollerGrad.addColorStop(0, "#9e633c");
+        rollerGrad.addColorStop(0.5, "#6b3b1e");
+        rollerGrad.addColorStop(1, "#4b2813");
+        ctx.fillStyle = rollerGrad;
+        ctx.fillRect(20, 14, width - 40, 24);
+        ctx.fillRect(20, height - 38, width - 40, 24);
+
+        // 2. 暖白宣纸主体
+        const paperGrad = ctx.createLinearGradient(0, 48, 0, height - 48);
+        paperGrad.addColorStop(0, "#fcf8ef");
+        paperGrad.addColorStop(1, "#f4ead6");
+        ctx.fillStyle = paperGrad;
+        ctx.fillRect(46, 48, width - 92, height - 96);
+
+        ctx.strokeStyle = "rgba(198, 154, 75, 0.55)";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(64, 66, width - 128, height - 132);
+        ctx.strokeStyle = "rgba(154, 122, 74, 0.32)";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(74, 76, width - 148, height - 152);
+
+        // 3. 顶部题识
+        ctx.fillStyle = "#48645c";
+        ctx.font = `22px ${fontMain}`;
+        ctx.textAlign = "center";
+        ctx.fillText("每 日 一 签  ·  云 山 晓 寺", width / 2, 128);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#48645c";
+        ctx.font = `bold 26px ${fontMain}`;
+        ctx.fillText(currentSlip.num, 118, 204);
+
+        ctx.fillStyle = "#2a211b";
+        ctx.font = `bold 46px ${fontMain}`;
+        ctx.fillText(currentSlip.title, 226, 208);
+
+        const gradeX = 636;
+        const gradeY = 166;
+        ctx.strokeStyle = "#ba362a";
+        ctx.lineWidth = 2.5;
+        if (currentSlip.grade === "上上签") {
+          ctx.fillStyle = "#ba362a";
+          ctx.fillRect(gradeX, gradeY, 146, 52);
+          ctx.fillStyle = "#fdf6e9";
+        } else {
+          ctx.strokeRect(gradeX, gradeY, 146, 52);
+          ctx.fillStyle = "#ba362a";
+        }
+        ctx.textAlign = "center";
+        ctx.font = `bold 26px ${fontMain}`;
+        ctx.fillText(currentSlip.grade, gradeX + 73, gradeY + 36);
+
+        ctx.strokeStyle = "rgba(154, 122, 74, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(118, 240);
+        ctx.lineTo(width - 118, 240);
+        ctx.stroke();
+
+        // 4. 签诗底纹区
+        ctx.fillStyle = "rgba(214, 226, 220, 0.36)";
+        ctx.fillRect(118, 268, width - 236, 248);
+        ctx.strokeStyle = "rgba(110, 141, 131, 0.25)";
+        ctx.strokeRect(118, 268, width - 236, 248);
+
+        ctx.fillStyle = "#48645c";
+        ctx.font = `20px ${fontMain}`;
+        ctx.fillText("· 签  诗 ·", width / 2, 308);
+
+        ctx.fillStyle = "#241b15";
+        ctx.font = `bold 34px ${fontMain}`;
+        currentSlip.poem.forEach((line, idx) => {
+          ctx.fillText(line, width / 2, 364 + idx * 46);
+        });
+
+        // 5. 解签
+        let cursorY = 574;
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ba362a";
+        ctx.font = `bold 24px ${fontMain}`;
+        ctx.fillText("解签", 118, cursorY);
+
+        cursorY += 44;
+        ctx.fillStyle = "#362a22";
+        ctx.font = `28px ${fontMain}`;
+        interpLines.forEach((line) => {
+          ctx.fillText(line, 118, cursorY);
+          cursorY += 48;
+        });
+
+        // 6. 今日宜忌卡片（自适应换行高度）
+        cursorY += 16;
+        const boxH = 74 + yijiRows * 36;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.62)";
+        ctx.fillRect(118, cursorY, 322, boxH);
+        ctx.fillRect(460, cursorY, 322, boxH);
+        ctx.strokeStyle = "rgba(154, 122, 74, 0.3)";
+        ctx.strokeRect(118, cursorY, 322, boxH);
+        ctx.strokeRect(460, cursorY, 322, boxH);
+
+        ctx.fillStyle = "#2f6c56";
+        ctx.font = `bold 22px ${fontMain}`;
+        ctx.fillText("◉ 今日宜", 138, cursorY + 38);
+
+        ctx.fillStyle = "#ba362a";
+        ctx.fillText("◎ 今日忌", 480, cursorY + 38);
+
+        ctx.fillStyle = "#215140";
+        ctx.font = `bold 23px ${fontMain}`;
+        yiLines.forEach((line, idx) => ctx.fillText(line, 138, cursorY + 80 + idx * 36));
+
+        ctx.fillStyle = "#8f2219";
+        jiLines.forEach((line, idx) => ctx.fillText(line, 480, cursorY + 80 + idx * 36));
+
+        // 7. 寄语与朱砂印
+        cursorY += boxH + 46;
+        ctx.strokeStyle = "rgba(154, 122, 74, 0.4)";
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(118, cursorY - 20);
+        ctx.lineTo(width - 118, cursorY - 20);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#ba362a";
+        ctx.font = `bold 22px ${fontMain}`;
+        ctx.fillText("今日寄语", 118, cursorY + 14);
+
+        ctx.fillStyle = "#2a211b";
+        ctx.font = `bold 29px ${fontMain}`;
+        quoteLines.forEach((line, i) => {
+          ctx.fillText(line, 118, cursorY + 58 + i * 44);
+        });
+
+        const stampX = width - 200;
+        const stampY = cursorY + 10;
+        ctx.save();
+        ctx.translate(stampX + 42, stampY + 42);
+        ctx.rotate(-0.08);
+        ctx.strokeStyle = "#ba362a";
+        ctx.lineWidth = 3.5;
+        ctx.strokeRect(-42, -42, 84, 84);
+        ctx.fillStyle = "#ba362a";
+        ctx.font = `bold 24px ${fontMain}`;
+        ctx.textAlign = "center";
+        ctx.fillText("每 日", 0, -8);
+        ctx.fillText("一 签", 0, 26);
+        ctx.restore();
+
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `每日一签-${currentSlip.num}-${currentSlip.title.replace(/[「」]/g, "")}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("签文画卷已保存，快发给同事看看");
+        }, "image/png");
+      }
+
+      function copySlipText() {
+        if (!currentSlip) return;
+        const text = [
+          `【每日一签 · ${currentSlip.num}】${currentSlip.title}（${currentSlip.grade}）`,
+          "",
+          currentSlip.poem.join("\n"),
+          "",
+          `解签：${currentSlip.interpretation}`,
+          `今日宜：${currentSlip.yi.join(" · ")}`,
+          `今日忌：${currentSlip.ji.join(" · ")}`,
+          `今日寄语：${currentSlip.quote}`
+        ].join("\n");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast("签文已复制，快去群里晒一晒"),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("签文已复制，快去群里晒一晒");
+        } catch {
+          showToast("复制失败，请保存画卷或手动截图");
+        }
+        document.body.removeChild(ta);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      /* =====================================================================
+       * 9. 事件绑定与初始化
+       * ===================================================================== */
+      shakeBtn.addEventListener("click", startShakingSequence);
+
+      fallenStickBtn.addEventListener("click", () => {
+        if (gameState === STATE.FALLEN && currentSlip) openSlipScroll(currentSlip, true);
+      });
+
+      fallenStickBtn.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && gameState === STATE.FALLEN && currentSlip) {
+          e.preventDefault();
+          openSlipScroll(currentSlip, true);
+        }
+      });
+
+      document.getElementById("drawAgainBtn").addEventListener("click", resetToIdle);
+      document.getElementById("downloadPosterBtn").addEventListener("click", downloadFortunePoster);
+      document.getElementById("copyTextBtn").addEventListener("click", copySlipText);
+
+      document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+        if (!historyList.length) return;
+        historyList = [];
+        saveHistory();
+        renderHistory();
+        showToast("记录已清空");
+      });
+
+      soundToggle.addEventListener("click", () => {
+        audio.enabled = !audio.enabled;
+        soundIcon.textContent = audio.enabled ? "🔊" : "🔇";
+        soundLabel.textContent = audio.enabled ? "声效开启" : "声效静音";
+        if (audio.enabled) audio.playBambooRattle(0.5);
+      });
+
+      buildCylinderSticks();
+      initAmbientCanvas();
+      initIncenseSmoke();
+      refillDeck();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
